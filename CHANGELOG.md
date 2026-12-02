@@ -4,6 +4,12 @@ All notable changes to MetaCodex. German version: `CHANGELOG.de.md`.
 
 ## [Unreleased]
 
+## [1.1.29] - 2026-12-02
+
+### Changed
+
+- **Interface 120107 for patch 12.1.7.** 12.1.5 is no longer listed.
+
 ### Fixed
 
 - **The source filter on Popular showed nothing for dungeons.** Only the five

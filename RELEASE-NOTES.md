@@ -1,3 +1,24 @@
+## v1.1.29 — patch 12.1.7, dungeon items on Popular
+
+### Changed
+
+- **Patch 12.1.7.** MetaCodex is marked for the new patch and no longer
+  shows as out of date.
+
+### Fixed
+
+- **Popular showed nothing when you filtered for dungeons.** Only the five
+  most worn items per slot were kept, before the filter. In M+ those are
+  mostly raid items, so "All dungeons" was often empty. Now every filter
+  level gets its own five: all dungeons, all raids, a single dungeon or
+  boss, crafted. The full lists behind it come with the next daily data
+  update.
+- **Under "All platforms" the filter asks the platform that measured the
+  most items there,** and the status line names it.
+
+Looking for dungeon trinkets without raiding? Try the activity
+"M+ (+7 to +21)": players at those keys wear far more of them than the top.
+
 ## v1.1.28 — every drop, with a search
 
 ### Added

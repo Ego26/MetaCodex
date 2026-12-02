@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an MetaCodex. Englische Fassung: `CHANGELOG.md`.
 
 ## [Unveröffentlicht]
 
+## [1.1.29] - 2026-12-02
+
+### Geändert
+
+- **Interface 120107 für Patch 12.1.7.** 12.1.5 steht nicht mehr drin.
+
 ### Behoben
 
 - **Der Fundort-Filter unter „Beliebt“ zeigte bei Dungeons nichts.** Behalten
