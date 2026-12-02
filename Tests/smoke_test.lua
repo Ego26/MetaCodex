@@ -3027,23 +3027,46 @@ do
     -- Zweierlei muss danach stimmen: keine Nummer darf uebrig bleiben -
     -- sonst zeigt das Fenster eine Zahl statt der Talente -, und zwei
     -- Ansichten mit derselben Wahl muessen auf DIESELBE Tabelle zeigen.
+    --
+    -- Gleiche Wahl heisst gleicher INHALT, nicht "irgendzwei Bosse". Die
+    -- alte Pruefung verlangte, dass sich mindestens zwei Bosse einen Build
+    -- teilen - eine Aussage ueber die Daten, nicht ueber den Code. Am 30.
+    -- November und am 2. Dezember spielten die Wiederherstellungs-Druiden
+    -- an allen zehn Bossen einen anderen Build, und der Nachtlauf fiel.
+    -- Jetzt: gleicher Inhalt muss dieselbe Tabelle sein. Gibt es keinen
+    -- gleichen Inhalt, gibt es auch nichts zu teilen.
     do
-        local views, distinct, numbers = 0, {}, 0
-        local count = 0
+        local function inhalt(t)
+            if type(t) ~= "table" then return tostring(t) end
+            local keys = {}
+            for k in pairs(t) do keys[#keys + 1] = k end
+            table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+            local parts = {}
+            for _, k in ipairs(keys) do parts[#parts + 1] = tostring(k) .. "=" .. inhalt(t[k]) end
+            return "{" .. table.concat(parts, ",") .. "}"
+        end
+        local views, numbers, doppelt, geteilt = 0, 0, 0, 0
+        local tabelleZu = {}
         for _, boss in ipairs(bosses) do
             local _, build = ns.Recommend.Talents(105, boss.key, ns.Recommend.ALL)
             if build then
                 views = views + 1
-                if type(build.nodes) ~= "table" then numbers = numbers + 1 end
-                if not distinct[build.nodes] then
-                    distinct[build.nodes] = true
-                    count = count + 1
+                if type(build.nodes) ~= "table" then
+                    numbers = numbers + 1
+                else
+                    local sig = inhalt(build.nodes)
+                    local vorher = tabelleZu[sig]
+                    if vorher then
+                        if vorher == build.nodes then geteilt = geteilt + 1 else doppelt = doppelt + 1 end
+                    else
+                        tabelleZu[sig] = build.nodes
+                    end
                 end
             end
         end
         check("kein Build traegt noch eine Nummer", numbers == 0, numbers .. " offen")
-        check("gleiche Wahl, dieselbe Tabelle", views > count,
-            views .. " Ansichten, " .. count .. " Listen")
+        check("gleiche Wahl, dieselbe Tabelle", doppelt == 0,
+            views .. " Ansichten, " .. geteilt .. " geteilt, " .. doppelt .. " doppelt")
     end
 
     -- Die Buildkarte bleibt nicht im naechsten Abschnitt stehen.
