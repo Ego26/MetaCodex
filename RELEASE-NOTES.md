@@ -1,3 +1,12 @@
+## v1.1.31 — the new Omnium tome runes
+
+### Fixed
+
+- **The Omnium tome shows the two runes patch 12.1.7 added.** One sits
+  beside row 4, the other is a new row 6. Neither offers a choice, so they
+  carry no share. The tome's layout now comes from the game data, so future
+  runes show up without waiting for an addon update.
+
 ## v1.1.30 — upgrade ranks above 6/6
 
 ### Fixed

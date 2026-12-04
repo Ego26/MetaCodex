@@ -4,6 +4,8 @@ All notable changes to MetaCodex. German version: `CHANGELOG.de.md`.
 
 ## [Unreleased]
 
+## [1.1.31] - 2026-12-04
+
 ### Fixed
 
 - **The Omnium tome shows the two runes 12.1.7 added.** One sits beside row

@@ -4,6 +4,8 @@ Alle nennenswerten Änderungen an MetaCodex. Englische Fassung: `CHANGELOG.md`.
 
 ## [Unveröffentlicht]
 
+## [1.1.31] - 2026-12-04
+
 ### Behoben
 
 - **Der Omnium-Foliant zeigt die zwei Runen, die 12.1.7 dazugebracht hat.**
