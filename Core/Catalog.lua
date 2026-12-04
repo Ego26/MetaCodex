@@ -243,6 +243,13 @@ function Catalog.WeaponBuffSpell(enchantID)
     return c and c.weaponBuff and c.weaponBuff[enchantID] or nil
 end
 
+---Der Aufbau des Omnium-Folianten, aus den Spieldaten.
+---@return table[]|nil { { row, side?, spells = { ... } }, ... }
+function Catalog.Folio()
+    local c = data()
+    return c and c.folio or nil
+end
+
 function Catalog.RuneforgeSpell(enchantID)
     if not enchantID then return nil end
     local c = data()

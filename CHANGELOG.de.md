@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an MetaCodex. Englische Fassung: `CHANGELOG.md`.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- **Der Omnium-Foliant zeigt die zwei Runen, die 12.1.7 dazugebracht hat.**
+  Eine steht neben Reihe 4, die andere ist eine neue Reihe 6; bei keiner
+  gibt es etwas zu wählen. Der Aufbau des Folianten kommt jetzt aus den
+  Spieldaten, ein neuer Knoten steht also ohne Änderung am Addon da. Wer
+  sie freigeschaltet hat, wird nicht gemessen.
+
 ## [1.1.30] - 2026-12-04
 
 ### Behoben

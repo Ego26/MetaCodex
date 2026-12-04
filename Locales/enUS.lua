@@ -302,6 +302,7 @@ ns.RegisterLocale("enUS", {
     ["FOLIO_ROW"]          = "Row %d - measured on %d players",
     ["FOLIO_ROW_FROM"] = "Row %d - from %s, measured on %d players",
     ["FOLIO_ROW_ONE"]      = "Row %d - no choice here",
+    ["FOLIO_ROW_SIDE"]     = "Beside row %d - no choice here",
     ["FOLIO_ONLY"]         = "The only rune in this row",
     ["FOLIO_DERIVED"]      = "Worked out, not seen",
     ["SOON_CONSUMABLES"]   = "Not collected yet. Flasks, potions, food and runes are recorded in the same logs the enchant data comes from - they just are not read out yet.",

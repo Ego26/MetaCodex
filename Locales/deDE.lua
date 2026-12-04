@@ -302,6 +302,7 @@ ns.RegisterLocale("deDE", {
     ["FOLIO_ROW"]          = "Reihe %d – gemessen an %d Spielern",
     ["FOLIO_ROW_FROM"] = "Reihe %d – aus %s, gemessen an %d Spielern",
     ["FOLIO_ROW_ONE"]      = "Reihe %d – hier gibt es nichts zu wählen",
+    ["FOLIO_ROW_SIDE"]     = "Neben Reihe %d – hier gibt es nichts zu wählen",
     ["FOLIO_ONLY"]         = "Die einzige Rune dieser Reihe",
     ["FOLIO_DERIVED"]      = "Gerechnet, nicht gesehen",
     ["SOON_CONSUMABLES"]   = "Noch nicht gesammelt. Fläschchen, Tränke, Essen und Runen stehen in denselben Logs wie die Verzauberungsdaten – sie werden nur noch nicht ausgelesen.",

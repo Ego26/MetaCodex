@@ -302,6 +302,7 @@ ns.RegisterLocale("zhCN", {
 	["FOLIO_ROW"]          = "第 %d 行 - 在 %d 名玩家上测量",
 	["FOLIO_ROW_FROM"] = "第 %d 行 - 来自 %s，在 %d 名玩家上测量",
 	["FOLIO_ROW_ONE"]      = "第 %d 行 - 此处无选择",
+	["FOLIO_ROW_SIDE"]     = "第 %d 行旁 - 此处无选择",
 	["FOLIO_ONLY"]         = "此行唯一符文",
 	["FOLIO_DERIVED"]      = "推算得出，非实测",
 	["SOON_CONSUMABLES"]   = "尚未收集。合剂、药水、食物和符文记录在与附魔数据相同的日志中——只是尚未读取出来。",

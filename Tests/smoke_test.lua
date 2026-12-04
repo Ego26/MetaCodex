@@ -7260,14 +7260,35 @@ do
                 { row = 5, seen = 40, picks = { { spell = 5, pct = 70 } } } }, "warcraftlogs.com"
         end
     end
+    -- Der Aufbau des Baums, wie ihn 12.1.7 hat: ein Knoten neben Reihe 4
+    -- und eine sechste Reihe, beide ohne Wahl. Fest hier, damit der Test
+    -- nicht an der Fassung des Katalogs haengt.
+    local echtBaum = ns.Catalog.Folio
+    ns.Catalog.Folio = function()
+        return {
+            { row = 1, spells = { 1, 11 } }, { row = 2, spells = { 2, 22 } },
+            { row = 3, spells = { 3 } }, { row = 4, spells = { 4, 44 } },
+            { row = 4, side = true, spells = { 40 } },
+            { row = 5, spells = { 5, 55 } }, { row = 6, spells = { 6 } },
+        }
+    end
     local rows = ns.UI.FolioRows(254, "mplus", ns.Recommend.ALL)
-    local reihen, geliehen = {}, nil
+    local reihen, geliehen, folge = {}, nil, {}
+    for _, r in ipairs(rows) do folge[#folge + 1] = r.spell end
     for _, r in ipairs(rows) do
         local nr = tonumber(tostring(r.group):match("(%d)"))
         if nr and reihen[#reihen] ~= nr then reihen[#reihen + 1] = nr end
         if r.spell == 5 then geliehen = r.group end
     end
-    check("jede Reihe des Folianten steht da", table.concat(reihen, ",") == "1,2,3,4,5", table.concat(reihen, ","))
+    check("jede Reihe des Folianten steht da", table.concat(reihen, ",") == "1,2,3,4,5,6", table.concat(reihen, ","))
+    check("  der Knoten neben Reihe 4 steht nach ihr, Reihe 6 am Ende",
+        table.concat(folge, ",") == "1,2,3,4,40,5,6", table.concat(folge, ","))
+    local neben
+    for _, r in ipairs(rows) do if r.spell == 40 then neben = r end end
+    check("  und sagt, dass er daneben steht und nichts zu waehlen ist",
+        neben ~= nil and neben.single == true
+            and neben.group == ns.L["FOLIO_ROW_SIDE"]:format(4), neben and tostring(neben.group) or "fehlt")
+    ns.Catalog.Folio = echtBaum
     check("die geliehene Reihe sagt, woher", geliehen and geliehen:find(ns.ModeLabel("mplus-keys") or "?", 1, true) ~= nil,
         tostring(geliehen))
     ns.Recommend.Folio = echt

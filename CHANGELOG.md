@@ -4,6 +4,13 @@ All notable changes to MetaCodex. German version: `CHANGELOG.de.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Omnium tome shows the two runes 12.1.7 added.** One sits beside row
+  4, the other is a new row 6; neither offers a choice. The tome's layout
+  now comes from the game data, so a new node appears without an addon
+  change. Who has unlocked them is not measured.
+
 ## [1.1.30] - 2026-12-04
 
 ### Fixed

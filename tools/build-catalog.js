@@ -680,6 +680,38 @@ function emitEnchants(groups) {
     tree.nodes.push({ id: Number(row.ID), type: Number(row.Type) || 0, subTree: Number(row.TraitSubTreeID) || 0, entries });
   }
   for (const tree of Object.values(treesOut)) tree.nodes.sort((a, b) => a.id - b.id);
+
+  // --- Der Omnium-Foliant: sein Aufbau ------------------------------------
+  //
+  // Reihen und Knoten aus den Spieldaten, nicht aus einer Liste hier. Mit
+  // 12.1.7 kamen zwei Knoten dazu - einer neben Reihe 4, einer als Reihe 6
+  // -, und im Fenster fehlten sie, weil der Aufbau fest im Sammler stand.
+  // Eine Reihe ist eine Hoehe (PosY) in der Hauptspalte; ein Knoten
+  // daneben gehoert zur Reihe auf seiner Hoehe. Gemessen wird hier nichts:
+  // was die Besten waehlen, kommt weiter aus den Logs.
+  const FOLIO_TREE = 1186;
+  const folio = [];
+  {
+    const nodes = traitNodes.filter((r) => Number(r.TraitTreeID) === FOLIO_TREE)
+      .map((r) => ({ id: Number(r.ID), x: Number(r.PosX) || 0, y: Number(r.PosY) || 0 }));
+    const count = new Map();
+    for (const n of nodes) count.set(n.x, (count.get(n.x) || 0) + 1);
+    const mainX = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const rowYs = [...new Set(nodes.filter((n) => n.x === mainX).map((n) => n.y))].sort((a, b) => a - b);
+    nodes.sort((a, b) => a.y - b.y || a.x - b.x);
+    for (const n of nodes) {
+      const spells = (entriesOfNode.get(n.id) || []).sort((a, b) => a.index - b.index)
+        .map((e) => (entryInfo.get(e.entry) || {}).spell).filter((x) => x > 0);
+      if (!spells.length) continue;
+      // Die Reihe auf seiner Hoehe, sonst die naechste darueber.
+      let row = 0;
+      rowYs.forEach((y, i) => { if (y <= n.y) row = i + 1; });
+      if (!row) continue;
+      folio.push({ row, side: n.x !== mainX, spells });
+    }
+  }
+  console.log('Omnium-Foliant:', folio.length, 'Knoten,',
+    folio.filter((n) => n.spells.length === 1).length, 'ohne Wahl');
   // EIN Baum je Spec, und nie ein Testbaum. Die Tabelle fuehrt fuer den
   // Furor-Krieger zwei, und der letzte war Blizzards "UI Test"-Baum: die
   // Furor-Builds wurden gegen den falschen Baum gelesen, ohne Heldenbaum
@@ -1432,6 +1464,14 @@ function emitEnchants(groups) {
   // etwas drauf ist - nicht, ob es das Richtige ist. Genau das hat
   // gefehlt: auf der Hose sass eine andere Verzauberung, und die Zeile
   // sagte "bereits drauf".
+  // Der Aufbau des Omnium-Folianten (Baum 1186): je Knoten seine Reihe,
+  // ob er neben der Hauptspalte steht, und seine Runen.
+  out.push('  folio = {');
+  for (const n of folio) {
+    out.push(`    { row = ${n.row}${n.side ? ', side = true' : ''}, spells = { ${n.spells.join(', ')} } },`);
+  }
+  out.push('  },');
+  out.push('');
   out.push('  runeforge = {');
   for (const [enchID, spellID] of Object.entries(runeforges)) {
     out.push(`    [${enchID}] = ${spellID},`);

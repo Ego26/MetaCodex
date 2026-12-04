@@ -2629,8 +2629,28 @@ function UI.FolioRows(specID, mode, source)
             end
         end
     end
+    -- Die Knoten OHNE Wahl kommen aus dem Aufbau des Baums, nicht aus
+    -- der Messung: es gibt nichts zu zaehlen. So stehen auch die beiden,
+    -- die 12.1.7 brachte (neben Reihe 4 und Reihe 6), sobald der Katalog
+    -- sie kennt - ohne dass der Sammler von ihnen wissen muss.
+    local daneben, letzte = {}, 5
+    for _, node in ipairs(ns.Catalog.Folio and ns.Catalog.Folio() or {}) do
+        if #(node.spells or {}) == 1 then
+            if node.side then
+                local list = daneben[node.row] or {}
+                list[#list + 1] = { row = node.row, only = node.spells[1], side = true }
+                daneben[node.row] = list
+            elseif not byRow[node.row] then
+                byRow[node.row] = { row = node.row, only = node.spells[1] }
+            end
+        end
+        if (node.row or 0) > letzte then letzte = node.row end
+    end
     local rows = {}
-    for r = 1, 5 do if byRow[r] then rows[#rows + 1] = byRow[r] end end
+    for r = 1, letzte do
+        if byRow[r] then rows[#rows + 1] = byRow[r] end
+        for _, node in ipairs(daneben[r] or {}) do rows[#rows + 1] = node end
+    end
 
     local out = {}
 
@@ -2642,7 +2662,7 @@ function UI.FolioRows(specID, mode, source)
         if row.only then
             out[#out + 1] = {
                 kind = "talent", spell = row.only, single = true,
-                group = L["FOLIO_ROW_ONE"]:format(row.row or 0),
+                group = L[row.side and "FOLIO_ROW_SIDE" or "FOLIO_ROW_ONE"]:format(row.row or 0),
             }
         else
 
