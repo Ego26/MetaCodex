@@ -63,12 +63,16 @@ wow.install({
         [12833] = 280,                     -- Champion 1
         [12837] = 292, [12841] = 292,      -- Champion 5 / Held 1
         [12845] = 311, [12849] = 311,      -- Held 5 / Mythisch 1
+        -- Ein erfundener Pfad mit zwei regulaeren Raengen und einem
+        -- dritten darueber (nur Waffen und Schmuck, 12.1.7).
+        [990001] = 320, [990002] = 330, [990003] = 344,
     },
     -- Welcher Platz: der Schmuck muss als Schmuck erkennbar sein und
     -- der Umhang als Umhang, sonst prueft der Test etwas anderes.
     equipLoc = {
         [300006] = "INVTYPE_TRINKET",
         [300007] = "INVTYPE_CLOAK",
+        [300008] = "INVTYPE_FINGER",
         [300001] = "INVTYPE_CHEST",
         [300002] = "INVTYPE_CHEST",
     },
@@ -9191,6 +9195,40 @@ do
         #kurz .. " Zeilen, " .. uebrig .. " uebrig von " .. #sortiert)
 
     ns.Compat.ItemStats = echteStats
+end
+
+-- UEBER 6/6 NUR WAFFEN UND SCHMUCK (12.1.7).
+--
+-- Seit dem Aufsteigenden Giftstein haben Held und Mythos Raenge ueber dem
+-- letzten regulaeren - aber nur fuer Waffen und Schmuckstuecke. Das Fenster
+-- zeigte einen Ring auf "Mythisch 9 - 344", eine Stufe, die es fuer ihn
+-- nicht gibt. Erfundener Pfad: Rang 1 = 320, Rang 2 = 330, Rang 3 = 344,
+-- regulaer bis Rang 2.
+do
+    local echt = { tracks = ns.Catalog.Tracks, season = ns.Compat.SeasonTracks }
+    ns.Catalog.Tracks = function()
+        return { { path = 1, name = 978, lists = { 990001, 990002, 990003 }, top = 2 } }
+    end
+    ns.Compat.SeasonTracks = function() return { [1] = true } end
+    local RING, SCHMUCK = 300008, 300006
+
+    check("Ring auf Rang 3 steht auf Rang 2", ns.Compat.LevelFor(RING, 344) == 330,
+        tostring(ns.Compat.LevelFor(RING, 344)))
+    check("  Schmuck kommt auf Rang 3", ns.Compat.LevelFor(SCHMUCK, 344) == 344,
+        tostring(ns.Compat.LevelFor(SCHMUCK, 344)))
+    check("  eine regulaere Stufe bleibt, wie sie ist", ns.Compat.LevelFor(RING, 320) == 320,
+        tostring(ns.Compat.LevelFor(RING, 320)))
+    check("  der Tooltip bekommt beim Ring die ID von Rang 2",
+        ns.Compat.CapBonus(RING, 990003) == 990002, tostring(ns.Compat.CapBonus(RING, 990003)))
+    check("  und beim Schmuck die gewaehlte", ns.Compat.CapBonus(SCHMUCK, 990003) == 990003,
+        tostring(ns.Compat.CapBonus(SCHMUCK, 990003)))
+    check("  Pfad und Rang fuer den Ring: keiner ueber der Grenze",
+        ns.Compat.TrackFor(344, RING) == nil)
+    local fuerKnopf = ns.Compat.TrackFor(344, RING, true)
+    check("  die Beschriftung der Wahl kennt Rang 3 trotzdem",
+        fuerKnopf ~= nil and fuerKnopf.rank == 3, fuerKnopf and tostring(fuerKnopf.rank) or "nil")
+
+    ns.Catalog.Tracks, ns.Compat.SeasonTracks = echt.tracks, echt.season
 end
 
 say(fails == 0 and "\nalles gruen" or ("\n" .. fails .. " Fehler"))

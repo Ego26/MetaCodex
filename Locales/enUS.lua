@@ -862,6 +862,7 @@ ns.RegisterLocale("enUS", {
     ["LBL_ORIGIN"]        = "Source",
     ["SOURCE_ANY"]        = "Any source",
     ["KEY_STEP_UPGRADE"]  = "%s  (item upgrade)",
+    ["KEY_STEP_BEYOND"]   = "%s  (weapons & trinkets only)",
     ["KEY_STEP_VAULT"]    = "%s  (vault %s)",
     ["KEY_LEVEL_ONLY"]     = "Item level %d",
     ["KEY_ALL"]           = "All levels",

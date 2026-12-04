@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an MetaCodex. Englische Fassung: `CHANGELOG.md`.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- **Ränge über 6/6 nur für Waffen und Schmuck.** Seit 12.1.7 haben Held und
+  Mythos Ränge über 6/6, erreichbar mit dem Aufsteigenden Giftstein, und
+  zwar nur für Waffen und Schmuckstücke. Die Stufenwahl bot sie für alles
+  an, ein Ring stand also auf „Mythisch 9 · 344“, eine Stufe, die er nicht
+  erreichen kann. Diese Ränge tragen jetzt „nur Waffen & Schmuck“; Ringe und
+  Rüstung bleiben auf 6/6 desselben Pfads, in der Liste und im Tooltip. Die
+  Ränge kommen in der Reihenfolge des Spiels, aus den Spieldaten.
+
 ## [1.1.29] - 2026-12-02
 
 ### Geändert

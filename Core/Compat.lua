@@ -1259,7 +1259,34 @@ end
 ---@param level number
 ---@param itemID number ein Gegenstand, den der Client schon kennt
 ---@return table|nil { bonus, track, rank, level }
-function Compat.TrackFor(level, itemID)
+---Kommt dieser Gegenstand ueber den letzten regulaeren Rang hinaus?
+---
+---Seit 12.1.7 haben Held und Mythos Raenge ueber 6/6 - erreichbar mit
+---dem Aufsteigenden Giftstein, und laut seinem Tooltip nur fuer Waffen
+---und Schmuckstuecke (und gefertigte Waffen und Schmuckstuecke hoechster
+---Qualitaet). Ein Ring endet bei Mythos 6/6. Schilde und Nebenhand-
+---Gegenstaende zaehlen hier NICHT als Waffe: der Giftstein nennt sie nicht.
+local BEYOND_LOC = {
+    INVTYPE_TRINKET = true, INVTYPE_WEAPON = true, INVTYPE_2HWEAPON = true,
+    INVTYPE_WEAPONMAINHAND = true, INVTYPE_WEAPONOFFHAND = true,
+    INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true,
+}
+---@param itemID number
+---@return boolean
+function Compat.GoesBeyondTop(itemID)
+    if not itemID then return false end
+    local get = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if type(get) ~= "function" then return false end
+    -- Sieben Werte: itemID, itemType, itemSubType, itemEquipLoc, icon,
+    -- classID, subClassID.
+    local ok, _, _, _, loc, _, classID = pcall(get, itemID)
+    if not ok then return false end
+    return BEYOND_LOC[loc or ""] == true or classID == 2
+end
+
+---Pfad und Rang - ohne oder mit der Obergrenze der regulaeren Raenge.
+---@param ohneDeckel boolean auch Raenge ueber track.top zulassen
+local function trackFor(level, itemID, ohneDeckel)
     if not level or not itemID then return nil end
     local tracks = ns.Catalog.Tracks and ns.Catalog.Tracks()
     if not tracks or #tracks == 0 then return nil end
@@ -1275,6 +1302,7 @@ function Compat.TrackFor(level, itemID)
         -- EINEN Wert, und der zweite - die Stufe - war dann immer nil.
         if not season or season[t] then
             for rank, bonus in ipairs(track.lists or {}) do
+                if not ohneDeckel and track.top and rank > track.top then break end
                 local ok, got = pcall(read, trackLink(itemID, bonus))
                 if ok and got == level then
                     -- Gleicher Rang auf zwei Pfaden: der hoehere Pfad, denn
@@ -1288,6 +1316,65 @@ function Compat.TrackFor(level, itemID)
         end
     end
     return best
+end
+
+---@param ohneDeckel boolean|nil true: jeder Rang (fuer die Beschriftung
+---der Wahl, die fuer das ganze Fenster gilt); nil: Waffen und Schmuck
+---duerfen ueber 6/6 hinaus, alles andere nicht.
+function Compat.TrackFor(level, itemID, ohneDeckel)
+    if ohneDeckel == nil then ohneDeckel = Compat.GoesBeyondTop(itemID) end
+    return trackFor(level, itemID, ohneDeckel)
+end
+
+---Die Stufe, die DIESER Gegenstand auf der gewaehlten Stufe wirklich hat.
+---
+---Gewaehlt ist eine Stufe fuer das ganze Fenster, zum Beispiel "Mythos 9 -
+---344". Eine Waffe kommt dorthin, ein Ring nicht: er endet bei Mythos 6/6.
+---Dann steht er auf seinem hoechsten regulaeren Rang desselben Pfads, und
+---genau so sagt es auch das Tooltip.
+---@param itemID number
+---@param level number|nil
+---@return number|nil
+-- Je Gegenstand und Stufe einmal gerechnet: die Pfadsuche fragt den
+-- Client je Rang, und die Liste fragt bei jedem Auffrischen.
+local levelForCache = {}
+function Compat.LevelFor(itemID, level)
+    if not level or not itemID or Compat.GoesBeyondTop(itemID) then return level end
+    local key = itemID .. ":" .. level
+    if levelForCache[key] then return levelForCache[key] end
+    local out = level
+    local hit = trackFor(level, itemID, true)
+    local track = hit and ns.Catalog.Tracks()[hit.track]
+    if track and track.top and hit.rank > track.top then
+        local read = C_Item and C_Item.GetDetailedItemLevelInfo
+        local ok, got = pcall(read, trackLink(itemID, track.lists[track.top]))
+        if ok and got and got > 0 then out = got end
+    end
+    -- Nur merken, was der Client schon beantworten konnte.
+    if hit then levelForCache[key] = out end
+    return out
+end
+
+---Dieselbe Grenze fuer eine gewaehlte Pfad-Bonus-ID.
+---
+---Das Tooltip haengt die gewaehlte ID direkt an den Gegenstand. Bei
+---"Mythos 9" stand ein Ring so auf 344 - ohne die Zeile "Stufe
+---aufwerten", weil es diesen Rang fuer ihn nicht gibt.
+---@param itemID number
+---@param bonus number|nil
+---@return number|nil
+function Compat.CapBonus(itemID, bonus)
+    if not bonus or not itemID or Compat.GoesBeyondTop(itemID) then return bonus end
+    for _, track in ipairs(ns.Catalog.Tracks and ns.Catalog.Tracks() or {}) do
+        if track.top then
+            for rank, id in ipairs(track.lists or {}) do
+                if id == bonus then
+                    return rank > track.top and track.lists[track.top] or bonus
+                end
+            end
+        end
+    end
+    return bonus
 end
 
 ---Der Name eines Pfads in der Sprache des Fensters.
@@ -1316,6 +1403,8 @@ function Compat.LinkAtLevel(itemID, level, extra)
     -- Ohne Zielstufe bleibt der Gegenstand, wie er ist - seine Werte
     -- gehoeren trotzdem in den Link.
     if not level then return extra and linkWith(itemID, extra) or nil end
+    -- Ein Ring auf "Mythos 9" steht auf Mythos 6/6 - siehe LevelFor.
+    level = Compat.LevelFor(itemID, level)
     local info = C_Item and C_Item.GetItemInfo and { pcall(C_Item.GetItemInfo, itemID) }
     -- GetItemInfo gibt die Grundstufe an vierter Stelle (nach dem
     -- pcall-Erfolg also an fuenfter).

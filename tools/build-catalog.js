@@ -196,7 +196,7 @@ function emitEnchants(groups) {
     craftQualities, craftingData, levelDeltas,
     trackRows, statBonusRows, effectBonusRows, traitDefs, pvpTalents, spellNames,
     traitNodes, traitNodeXEntry, traitEntries, traitLoadouts, subTreesEN, subTreesDE,
-    itemXBonusTree, bonusTreeNodes]
+    itemXBonusTree, bonusTreeNodes, trackRanks]
     = await Promise.all([
       db2('ItemSparse', { ExpansionID: String(expansion) }),
       db2('GemProperties'),
@@ -295,6 +295,15 @@ function emitEnchants(groups) {
       // nicht mitgibt.
       db2('ItemXBonusTree'),
       db2('ItemBonusTreeNode'),
+      // Rang und Art jeder Pfad-Bonus-ID. SequenceValue ist der Rang, wie
+      // ihn das Tooltip zaehlt ("Mythos 4/6"); Flag 1 markiert die Raenge
+      // ueber dem letzten regulaeren, die nur Waffen und Schmuckstuecke
+      // erreichen - mit dem Aufsteigenden Giftstein (12.1.7). Fehlt die
+      // Tabelle, bleibt alles wie vorher: jeder Rang gilt fuer alles.
+      db2('ItemBonusListGroupEntry').catch((e) => {
+        console.warn('ItemBonusListGroupEntry fehlt (' + e.message + ') - Raenge ohne Obergrenze');
+        return null;
+      }),
     ]);
   console.log('Gegenstaende:', items.length);
 
@@ -608,7 +617,31 @@ function emitEnchants(groups) {
     byPath.get(path).lists.push(list);
   }
   const tracks = [...byPath.values()].sort((a, b) => a.path - b.path);
-  for (const t of tracks) t.lists.sort((a, b) => a - b);
+  // Reihenfolge nach dem Rang des Spiels, nicht nach der ID: der
+  // Mythos-Pfad bekam mit 12.1.7 einen neunten Rang mit einer viel
+  // hoeheren ID - nach ID sortiert passte das zufaellig, verlassen kann
+  // man sich darauf nicht. Was die Tabelle nicht kennt, kommt ans Ende.
+  //
+  // top: bis zu welchem Rang der Pfad fuer JEDEN Gegenstand gilt. Was
+  // darueber liegt (Flag 1), erreichen nur Waffen und Schmuckstuecke -
+  // ein Ring endet bei Mythos 6/6. Vorher zeigte das Fenster einen Ring
+  // auf "Mythisch 9 - 344", eine Stufe, die es fuer ihn nicht gibt.
+  const rankOf = new Map();
+  for (const r of trackRanks || []) {
+    rankOf.set(Number(r.ItemBonusListID), { seq: Number(r.SequenceValue) || 0, flags: Number(r.Flags) || 0 });
+  }
+  for (const t of tracks) {
+    const key = (id) => (rankOf.has(id) ? rankOf.get(id).seq : 1e9 + id);
+    t.lists.sort((a, b) => key(a) - key(b));
+    if (!trackRanks) continue;
+    let top = 0;
+    for (const id of t.lists) {
+      const r = rankOf.get(id);
+      if (!r || (r.flags & 1)) break;
+      top += 1;
+    }
+    if (top > 0 && top < t.lists.length) t.top = top;
+  }
   console.log('Aufwertungspfade:', tracks.length, 'Pfade,',
     new Set(tracks.map((t) => t.name)).size, 'Namen');
 
@@ -1289,7 +1322,8 @@ function emitEnchants(groups) {
   out.push('');
   out.push('  tracks = {');
   for (const t of tracks) {
-    out.push(`    { path = ${t.path}, name = ${t.name}, lists = { ${t.lists.join(', ')} } },`);
+    out.push(`    { path = ${t.path}, name = ${t.name}, lists = { ${t.lists.join(', ')} }`
+      + (t.top ? `, top = ${t.top}` : '') + ' },');
   }
   out.push('  },');
   out.push('');

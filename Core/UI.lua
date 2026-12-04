@@ -832,7 +832,10 @@ local function gearRows(specID, mode, source)
                 -- Stufe und Werte rechnet der Client. Ohne ihn stand im
                 -- Tooltip die Grundstufe - "Stufe 28" unter einer Zeile,
                 -- die 334 sagt.
-                local showLevel = yours or item.ilvl
+                -- Fuer DIESEN Gegenstand: ein Ring auf "Mythos 9" steht
+                -- auf Mythos 6/6 (nur Waffen und Schmuck kommen hoeher).
+                local mine = ns.Compat.LevelFor(item.id, yours)
+                local showLevel = mine or item.ilvl
                 local atLevel = yours and ns.Compat.LinkAtLevel(item.id, yours) or nil
                 local drop, sourceKey, sourceLabel, sourceGroup, bossKey, bossLabel
                     = originText(item.id, badge, mode)
@@ -857,7 +860,7 @@ local function gearRows(specID, mode, source)
                     -- Ohne gewaehlte Stufe die gemessene: in der Zeile
                     -- steht "Stufe 311", und der Zeiger darf nicht 28
                     -- sagen.
-                    atLevel = atLevel, wantLevel = yours or item.ilvl,
+                    atLevel = atLevel, wantLevel = mine or item.ilvl,
                     wantBonus = yoursBonus,
                     name = name or item.name, link = link, icon = icon,
                     group = L["GEARSLOT_" .. slot:gsub("%s", "")],
@@ -970,7 +973,7 @@ local function kindRows(specID, mode, source, want)
                     sourceGroup = sourceGroup,
                     sourceBossKey = bossKey, sourceBossLabel = bossLabel,
                     badge = nil,
-                    ilvl = atIlvl or yours or item.ilvl, maxKey = item.maxKey,
+                    ilvl = atIlvl or ns.Compat.LevelFor(item.id, yours) or item.ilvl, maxKey = item.maxKey,
                     -- Die Wertewahl gehoert IN den Link. Ohne sie steht
                     -- im Tooltip "Zufallswert 1" und "Zufallswert 2" -
                     -- ein Handwerksstueck bekommt seine Zweitwerte erst
@@ -986,7 +989,7 @@ local function kindRows(specID, mode, source, want)
                     -- Und welche Stufen es zu diesem Stueck ueberhaupt
                     -- gibt - daraus wird die Auswahl oben gebaut.
                     levels = levels,
-                    wantLevel = yours, wantBonus = yoursBonus,
+                    wantLevel = ns.Compat.LevelFor(item.id, yours), wantBonus = yoursBonus,
                     name = name or item.name, link = link, icon = icon,
                     -- Der Platz steht in der Zeile, aber er ordnet sie
                     -- nicht: gruppiert wird hier nach nichts, sortiert
@@ -1557,6 +1560,14 @@ local function openKeyPicker(anchor)
                                 :format(zahl, keyText(imTresor))
                         else
                             label = L["KEY_STEP_UPGRADE"]:format(zahl)
+                        end
+                        -- Ueber 6/6 (12.1.7): nur Waffen und Schmuck kommen
+                        -- dorthin, mit dem Aufsteigenden Giftstein. Ringe
+                        -- und Ruestung bleiben in der Liste auf 6/6 stehen -
+                        -- das muss an der Wahl stehen, sonst sieht es aus
+                        -- wie ein Fehler.
+                        if track.top and r.rank > track.top then
+                            label = L["KEY_STEP_BEYOND"]:format(zahl)
                         end
                         -- Gemerkt wird der Pfad, nicht seine Beschriftung.
                         --
@@ -3452,7 +3463,7 @@ local function acquireRow(index)
         if self.fullLink then
             link = self.fullLink
         elseif self.itemID and self.wantBonus then
-            link = ns.Compat.LinkWith(self.itemID, self.wantBonus, self.statBonus)
+            link = ns.Compat.LinkWith(self.itemID, ns.Compat.CapBonus(self.itemID, self.wantBonus), self.statBonus)
         elseif self.itemID and self.wantLevel then
             link = ns.Compat.LinkAtLevel(self.itemID, self.wantLevel, self.statBonus) or link
         elseif self.itemID and self.statBonus then
@@ -3845,7 +3856,7 @@ local function dropCell(row, i)
         -- Erst die gewaehlte Stufe, dann der nackte Gegenstand.
         local link
         if self.wantBonus then
-            link = ns.Compat.LinkWith(self.itemID, self.wantBonus)
+            link = ns.Compat.LinkWith(self.itemID, ns.Compat.CapBonus(self.itemID, self.wantBonus))
         elseif self.wantLevel then
             link = ns.Compat.LinkAtLevel(self.itemID, self.wantLevel)
         end
@@ -4074,7 +4085,7 @@ local function setDropRow(row, data)
         -- baute niemand einen Link, und der Zeiger zeigte die GRUNDstufe
         -- des Gegenstands - "Gegenstandsstufe 28" unter einem Ring, den
         -- die Besten auf 311 tragen.
-        c.wantLevel, c.wantBonus = stufe or item.ilvl, stufe and stufenBonus or nil
+        c.wantLevel, c.wantBonus = ns.Compat.LevelFor(item.id, stufe) or item.ilvl, stufe and stufenBonus or nil
 
         -- PASST ES, PASST ES NICHT, ODER WISSEN WIR ES NICHT?
         --
@@ -5816,7 +5827,7 @@ function UI.Refresh()
         -- dieselbe Sache.
         local level = ns.Profile.TargetLevel()
         local probe = ns.Catalog.ProbeItem and ns.Catalog.ProbeItem()
-        local hit = level and probe and ns.Compat.TrackFor(level, probe)
+        local hit = level and probe and ns.Compat.TrackFor(level, probe, true)
         frame.levelButton.label:SetText(
             (hit and L["KEY_LABEL"]:format(ns.Compat.TrackName(hit.track), hit.rank, level))
             or (level and L["KEY_LEVEL_ONLY"]:format(level))

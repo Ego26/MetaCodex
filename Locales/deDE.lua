@@ -856,6 +856,7 @@ ns.RegisterLocale("deDE", {
     ["LBL_ORIGIN"]        = "Fundort",
     ["SOURCE_ANY"]        = "Alle Fundorte",
     ["KEY_STEP_UPGRADE"]  = "%s  (Gegenstandsaufwertung)",
+    ["KEY_STEP_BEYOND"]   = "%s  (nur Waffen & Schmuck)",
     ["KEY_STEP_VAULT"]    = "%s  (Tresor %s)",
     ["KEY_LEVEL_ONLY"]     = "Gegenstandsstufe %d",
     ["KEY_ALL"]           = "Alle Stufen",

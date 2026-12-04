@@ -4,6 +4,16 @@ All notable changes to MetaCodex. German version: `CHANGELOG.de.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ranks above 6/6 only for weapons and trinkets.** Since 12.1.7 Hero and
+  Myth have ranks above 6/6, reached with a new upgrade item and only by
+  weapons and trinkets. The level picker offered them for
+  everything, so a ring stood at "Myth 9 - 344", a level it cannot reach.
+  These ranks now say "weapons & trinkets only"; rings and armour stay on
+  6/6 of the same track, in the list and in the tooltip. The ranks come in
+  the game's order, read from the game data.
+
 ## [1.1.29] - 2026-12-02
 
 ### Changed

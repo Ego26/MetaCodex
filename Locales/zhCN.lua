@@ -862,6 +862,7 @@ ns.RegisterLocale("zhCN", {
 	["LBL_ORIGIN"]        = "来源",
 	["SOURCE_ANY"]        = "任意来源",
 	["KEY_STEP_UPGRADE"]  = "%s  （物品升级）",
+	["KEY_STEP_BEYOND"]   = "%s  （仅限武器和饰品）",
 	["KEY_STEP_VAULT"]    = "%s  （宝库 %s）",
 	["KEY_LEVEL_ONLY"]     = "物品等级 %d",
 	["KEY_ALL"]           = "所有等级",
