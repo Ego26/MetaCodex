@@ -1,3 +1,14 @@
+## v1.1.30 — upgrade ranks above 6/6
+
+### Fixed
+
+- **Ranks above 6/6 only for weapons and trinkets.** Since 12.1.7 Hero and
+  Myth go past 6/6, but only for weapons and trinkets. The level picker
+  offered these ranks for every item, so a ring could show 344, a level it
+  can never reach. These ranks are now marked "weapons & trinkets only",
+  and rings and armour stay at 6/6 of the same track, in the list and in
+  the tooltip.
+
 ## v1.1.29 — patch 12.1.7, dungeon items on Popular
 
 ### Changed

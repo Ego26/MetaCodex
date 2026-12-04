@@ -4,6 +4,8 @@ All notable changes to MetaCodex. German version: `CHANGELOG.de.md`.
 
 ## [Unreleased]
 
+## [1.1.30] - 2026-12-04
+
 ### Fixed
 
 - **Ranks above 6/6 only for weapons and trinkets.** Since 12.1.7 Hero and

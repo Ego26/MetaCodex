@@ -4,6 +4,8 @@ Alle nennenswerten Änderungen an MetaCodex. Englische Fassung: `CHANGELOG.md`.
 
 ## [Unveröffentlicht]
 
+## [1.1.30] - 2026-12-04
+
 ### Behoben
 
 - **Ränge über 6/6 nur für Waffen und Schmuck.** Seit 12.1.7 haben Held und
